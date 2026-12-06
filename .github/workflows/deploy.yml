@@ -3,6 +3,7 @@ name: Deploy Runner
 on:
   push:
     branches: [main, feat/*]
+  workflow_dispatch:
     # Tooling/docs/CI-only changes don't change the runtime image — don't roll
     # the runner (and interrupt live sessions) for them. A push that ALSO touches
     # anything outside this list still deploys.
