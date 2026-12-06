@@ -15,7 +15,7 @@ REGISTRY ?= 192.168.0.71:31500
 # checkout keeps silently reverting the submodule gitlink to an old SHA and
 # blocking the deploy — so do NOT let the gitlink be the source of truth.
 # To roll llama.cpp forward: bump THIS line, then `make vendor-sync && git commit`.
-LLAMA_CPP_SHA ?= 308f61c31f083251ce8150f10b9ef97679b500b5
+LLAMA_CPP_SHA ?= 8e821c7292c94a291e9b8e8ae4b4bf0debcb0e5b
 
 .PHONY: help install start start-reload validate clean test docker-build docker-run vendor-sync vendor-status vendor-check vendor-install-py install-hooks
 
