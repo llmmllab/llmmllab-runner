@@ -1,8 +1,67 @@
+- id: Qwen4_35B_A3B
+  name: "Qwen4-35B-A3B"
+  model: "Qwen4-35B-A3B"
+  task: TextToText
+  default: True
+  modified_at: "2026-06-06T00:00:00+00:00"
+  digest: "q4km0000000000000000000000000000000000000000000000000000000000"
+  size: 20100000000
+  details:
+    format: gguf
+    gguf_file: "/models/qwen4/35b-a3b/ud-q4_k_m-00001-of-00002.gguf"
+    family: qwen
+    families:
+      - qwen
+    parameter_size: 35B
+    quantization_level: Q4_K_M
+    precision: int4
+    dtype: int4
+    specialization: Text
+    size: 20100000000
+    original_ctx: 2048
+    clip_model_path: "/models/qwen4/35b-a3b/mmproj.gguf"
+
+  parameters:
+    num_ctx: 262144
+    repeat_last_n: 128
+    repeat_penalty: 1.0
+    temperature: 0.60
+    seed: -1
+    num_predict: 16384
+    top_k: 20
+    top_p: 0.95
+    min_p: 0.00
+    # DRY DISABLED 2026-06-06 (scrambling test): dry_allowed_length:2 over a
+    # 2048-token window penalizes ANY repeated 3+ token sequence — file paths,
+    # repo names, code identifiers — pushing the model off the correct tokens and
+    # producing progressive character-scrambling of repeated strings. multiplier:0
+    # turns DRY off while keeping the tuned params for an easy re-enable.
+    dry_multiplier: 0
+    dry_base: 1.75
+    dry_allowed_length: 2
+    dry_penalty_last_n: 2048
+    batch_size: 4096
+    micro_batch_size: 2048
+    cache_ram: 4096
+    n_gpu_layers: -1
+    think: True
+    reasoning_budget: 4096
+    kv_on_cpu: False
+    tensor_split: "0,1,1"
+    main_gpu: 2
+    kv_unified: True
+    parallel: 4
+    ctx_checkpoints: 32
+    mirostat: 0
+    split_mode: "layer"
+  pipeline: llama
+  lora_weights: []
+  provider: llama_cpp
+
 - id: Qwen3_8_27B
   name: "Qwen3.8-27B"
   model: "Qwen3.8-27B"
   task: TextToText
-  default: True
   modified_at: "2026-06-06T00:00:00+00:00"
   digest: "q5kxl0000000000000000000000000000000000000000000000000000000000"
   size: 20100000000
