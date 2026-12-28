@@ -169,16 +169,6 @@ RUN python -m pip install --no-cache-dir \
 
 WORKDIR /opt/hunyuan3d
 RUN python -m pip install --no-cache-dir -r requirements.txt
-# Pin transformers to the 4.x line.  Hunyuan3D-2.1's setup.py only sets
-# ``transformers>=4.48.0`` (open upper bound), so pip pulls 5.x — but
-# transformers 5.x restructured Dinov2Attention to use ``q_proj/k_proj/
-# v_proj`` while the shipped checkpoint (``model.fp16.ckpt`` →
-# ``conditioner``) was saved with the 4.x ``query/key/value`` naming.
-# Loading the 4.x checkpoint into a 5.x model raises a state_dict
-# key-mismatch ImportError ("Missing key(s) ... q_proj.weight") and the
-# img23d pipeline 503s.  4.57.6 is the latest 4.x and still uses the
-# 4.x DINOv2 attention structure, so it loads the checkpoint cleanly.
-RUN python -m pip install --no-cache-dir "transformers==4.57.6"
 RUN python -m pip install --no-cache-dir -e .
 
 # Custom CUDA extensions — build against torch's headers.
