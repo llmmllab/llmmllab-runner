@@ -156,11 +156,16 @@ COPY vendors/Hunyuan3D-2 /opt/hunyuan3d
 
 # torch must be installed BEFORE the custom-rasterizer setup.py runs —
 # its ``setup.py`` imports torch at build time to discover include paths.
-# Pin to the CUDA 12.1 wheel (closest pre-built variant to our 12.8
-# runtime — CUDA minor versions are forward-compatible).
+# Pin to the CUDA 12.4 wheel (closest pre-built variant to our 12.8
+# runtime — CUDA minor versions are forward-compatible).  torch >= 2.6 is
+# required: transformers/diffusers (pulled in by Hunyuan3D + RMBG-2.0)
+# dropped support for torch < 2.6, so ``Dinov2Model`` /
+# ``AutoModelForImageSegmentation`` raise ImportError on 2.5.x and the
+# img23d / rembg pipelines 500 at load.  cu121 wheels stop at torch 2.5.1,
+# so the CUDA variant moves to cu124 (torch 2.6.0 ↔ torchvision 0.21.0).
 RUN python -m pip install --no-cache-dir \
-    torch==2.5.1 torchvision==0.20.1 \
-    --index-url https://download.pytorch.org/whl/cu121
+    torch==2.6.0 torchvision==0.21.0 \
+    --index-url https://download.pytorch.org/whl/cu124
 
 WORKDIR /opt/hunyuan3d
 RUN python -m pip install --no-cache-dir -r requirements.txt
@@ -186,7 +191,7 @@ RUN python -m pip install --no-cache-dir kornia timm
 # - addict, easydict   YAML-driven config containers XPart uses to
 #                       instantiate sub-modules
 # - torch_cluster, torch_scatter   pulled from the PyG wheel index, must
-#                                   match torch 2.5 + CUDA 12.1 (same as
+#                                   match torch 2.6 + CUDA 12.4 (same as
 #                                   the torch wheel above)
 RUN python -m pip install --no-cache-dir \
     spconv-cu124 fpsample addict easydict scikit-learn
@@ -202,20 +207,20 @@ RUN python -m pip install --no-cache-dir \
 RUN python -m pip install --no-cache-dir plyfile
 RUN python -m pip install --no-cache-dir \
     torch_cluster torch_scatter \
-    -f https://data.pyg.org/whl/torch-2.5.0+cu121.html || \
+    -f https://data.pyg.org/whl/torch-2.6.0+cu124.html || \
     echo "WARN: torch_cluster/torch_scatter PyG wheels not available; falling back to source build (slow)"
 
 # flash-attn — required by XPart's Sonata point-transformer encoder.
 # Building from source needs nvcc + 30+ min of compile time; instead
-# install Dao-AILab's prebuilt wheel matching torch 2.5 + CUDA 12 +
+# install Dao-AILab's prebuilt wheel matching torch 2.6 + CUDA 12 +
 # CPython 3.12 (the combo this image already uses).  ABI flag must be
 # ``cxx11abiFALSE`` to match the torch wheel we install above.
 # pip rejects ``flash_attn.whl`` (filename must encode the version),
-# so save under the canonical wheel name.  ``+cu12torch2.5cxx11abiFALSE``
+# so save under the canonical wheel name.  ``+cu12torch2.6cxx11abiFALSE``
 # is a local-version tag in PEP 440 terms; pip accepts it in the local
 # install path without resolving against PyPI.
 RUN curl -sSL -o /tmp/flash_attn-2.7.4.post1-cp312-cp312-linux_x86_64.whl \
-        https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.5cxx11abiFALSE-cp312-cp312-linux_x86_64.whl && \
+        https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp312-cp312-linux_x86_64.whl && \
     python -m pip install --no-cache-dir --no-deps /tmp/flash_attn-2.7.4.post1-cp312-cp312-linux_x86_64.whl && \
     rm /tmp/flash_attn-2.7.4.post1-cp312-cp312-linux_x86_64.whl
 
