@@ -180,6 +180,14 @@ RUN cd hy3dgen/texgen/differentiable_renderer && python setup.py install || \
 # imports kornia + timm.  Tiny relative to torch so no separate stage.
 RUN python -m pip install --no-cache-dir kornia timm
 
+# Hunyuan3D-2.1 shapegen needs scikit-image: the vendored
+# ``surface_extractors.py`` does ``from skimage import measure`` for
+# marching-cubes surface extraction, but upstream's requirements.txt
+# leaves ``#scikit-image`` commented out.  Without it the img23d
+# pipeline's import chain raises ModuleNotFoundError and the runner
+# reports the pipeline as unavailable (HTTP 503).
+RUN python -m pip install --no-cache-dir scikit-image
+
 # Hunyuan3D-Part (XPart + P3-SAM) deps — mesh decomposition pipeline.
 # Adds ~600 MB on top of Hunyuan3D-2.1's environment.
 #
