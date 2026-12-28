@@ -224,14 +224,16 @@ def test_arg_builder_omits_llm_vision_when_unset():
 
 def test_arg_builder_emits_qwen_image_zero_cond_t():
     """Required for Qwen-Image-Edit-2511; without it editing quality
-    degrades significantly per leejet/stable-diffusion.cpp docs."""
+    degrades significantly per leejet/stable-diffusion.cpp docs.  Current
+    sd-server takes it as a model arg (--model-args), not a bare flag."""
     from models import ModelParameters
 
     model = _make_sd_model()
     model.parameters = ModelParameters(qwen_image_zero_cond_t=True)
     args = SDCppArgumentBuilder(model).build_args()
 
-    assert "--qwen-image-zero-cond-t" in args
+    assert "--model-args" in args
+    assert "qwen_image_zero_cond_t=true" in args
 
 
 def test_arg_builder_omits_zero_cond_when_false_or_unset():
@@ -242,7 +244,7 @@ def test_arg_builder_omits_zero_cond_when_false_or_unset():
         model = _make_sd_model()
         model.parameters = params
         args = SDCppArgumentBuilder(model).build_args()
-        assert "--qwen-image-zero-cond-t" not in args, f"unexpected zero_cond_t with params={params!r}"
+        assert "qwen_image_zero_cond_t=true" not in args, f"unexpected zero_cond_t with params={params!r}"
 
 
 def test_arg_builder_emits_flow_shift():

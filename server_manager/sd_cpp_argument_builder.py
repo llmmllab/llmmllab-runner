@@ -87,9 +87,13 @@ class SDCppArgumentBuilder:
         # docs say this is REQUIRED for Qwen-Image-Edit-2511; without it
         # "image editing quality degrades significantly" (manifests as
         # "remove the background" producing an entirely different subject).
-        # Boolean flag — pass it bare when enabled.
+        # Current sd-server takes this as a model arg, NOT a standalone flag
+        # (the bare --qwen-image-zero-cond-t was removed and now aborts the
+        # server at startup with "unknown argument").  Pass it via
+        # --model-args, matching the vendored recipe
+        # (examples/server/recipes/qwen-image-edit-2511.json).
         if params and getattr(params, "qwen_image_zero_cond_t", None):
-            args += ["--qwen-image-zero-cond-t"]
+            args += ["--model-args", "qwen_image_zero_cond_t=true"]
 
         # Flow-matching schedulers (Qwen-Image / SD3.x / WAN) take a shift
         # hyperparameter.  Qwen-Image tutorials recommend 3.
