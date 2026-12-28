@@ -147,6 +147,16 @@ RUN ln -sf /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/lib64/stubs/li
 # pointing at the right path when stage 4 copies dist-packages over.
 COPY vendors/Hunyuan3D-2 /opt/hunyuan3d
 
+# Patch the vendored Hunyuan3D-2 for transformers 5.x compatibility.
+# ``vendors/Hunyuan3D-2`` is a submodule pinned to Tencent's upstream
+# (detached HEAD) that we cannot push to, so a CI checkout never carries
+# local submodule edits — the patch has to be applied to the copied tree
+# here at build time (same pattern as the P3-SAM / XPart sed patches
+# further down).  See ``vendor_patches/apply_dinov2_remap.py`` for what
+# it rewires and why.
+COPY vendor_patches /opt/vendor_patches
+RUN python3 /opt/vendor_patches/apply_dinov2_remap.py
+
 # Use pip directly (Hunyuan3D's setup is pip-flavoured; uv would re-resolve
 # every transitive dep and we'd lose the requirements.txt pin set).
 # We skip ``pip install --upgrade pip setuptools wheel`` — Ubuntu's
